@@ -1,0 +1,52 @@
+{
+  "name": "@khannara/resume-generator",
+  "version": "1.0.0",
+  "description": "Markdown-to-PDF resume generator with professional themes. Single source of truth for your career.",
+  "main": "dist/index.js",
+  "type": "module",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "resume-gen": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "lint": "eslint src --ext .ts",
+    "test": "jest",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "resume",
+    "cv",
+    "pdf",
+    "markdown",
+    "generator",
+    "career",
+    "portfolio"
+  ],
+  "author": "Khannara Phay <hello@khannara.dev>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khannara/resume-generator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/khannara/resume-generator/issues"
+  },
+  "homepage": "https://github.com/khannara/resume-generator#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "files": [
+    "dist",
+    "templates"
+  ],
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0"
+  },
+  "dependencies": {
+    "commander": "^12.0.0",
+    "chalk": "^5.3.0"
+  }
+}

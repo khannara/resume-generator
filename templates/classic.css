@@ -1,0 +1,131 @@
+/**
+ * Classic Theme - Traditional format, ATS-friendly
+ * @author Khannara Phay
+ * @license MIT
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Times New Roman', Georgia, serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  color: #000000;
+  max-width: 8.5in;
+  margin: 0 auto;
+  padding: 0.5in;
+}
+
+/* Header / Name */
+h1 {
+  font-size: 18pt;
+  font-weight: bold;
+  color: #000000;
+  text-align: center;
+  margin-bottom: 4pt;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+/* Subtitle - under name */
+h1 + p {
+  text-align: center;
+  margin-bottom: 4pt;
+}
+
+h1 + p strong {
+  font-size: 11pt;
+  font-weight: normal;
+  color: #333333;
+}
+
+/* Contact line */
+h1 + p + p {
+  font-size: 10pt;
+  color: #333333;
+  text-align: center;
+  margin-bottom: 16pt;
+}
+
+/* Section headers */
+h2 {
+  font-size: 12pt;
+  font-weight: bold;
+  color: #000000;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 2pt;
+  margin-top: 14pt;
+  margin-bottom: 8pt;
+}
+
+/* Job titles */
+h3 {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 2pt;
+  margin-top: 8pt;
+}
+
+/* Company and date line */
+h3 + p strong {
+  color: #000000;
+}
+
+/* Horizontal rule */
+hr {
+  border: none;
+  border-top: 1px solid #cccccc;
+  margin: 10pt 0;
+}
+
+/* Paragraphs */
+p {
+  margin-bottom: 6pt;
+  color: #000000;
+  text-align: justify;
+}
+
+/* Lists */
+ul {
+  margin-left: 20pt;
+  margin-bottom: 8pt;
+}
+
+li {
+  margin-bottom: 3pt;
+  color: #000000;
+}
+
+/* Links - no special styling for ATS */
+a {
+  color: #000000;
+  text-decoration: none;
+}
+
+/* Emphasis/italic */
+em {
+  font-style: italic;
+  color: #333333;
+}
+
+/* Print optimizations */
+@media print {
+  body {
+    padding: 0;
+  }
+
+  h2, h3 {
+    page-break-after: avoid;
+  }
+
+  ul, p {
+    page-break-inside: avoid;
+  }
+}
