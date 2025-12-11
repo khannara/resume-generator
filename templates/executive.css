@@ -1,0 +1,213 @@
+/**
+ * Executive Theme - Polished design for senior/leadership roles
+ * @author Khannara Phay
+ * @license MIT
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.4;
+  color: #333333;
+  max-width: 8.5in;
+  margin: 0 auto;
+  padding: 0.45in 0.55in;
+}
+
+/* ===== HEADER SECTION ===== */
+
+/* Name */
+h1 {
+  font-size: 28pt;
+  font-weight: 700;
+  color: #1a365d;
+  margin-bottom: 2pt;
+  letter-spacing: 0.5px;
+  text-align: center;
+}
+
+/* Title/Subtitle */
+h1 + p {
+  text-align: center;
+  margin-bottom: 6pt;
+}
+
+h1 + p strong {
+  font-size: 11pt;
+  font-weight: 400;
+  color: #4a5568;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Contact row 1 - Location & Email */
+h1 + p + p {
+  font-size: 9.5pt;
+  color: #2d3748;
+  text-align: center;
+  margin-bottom: 4pt;
+  padding-top: 6pt;
+  border-top: 1px solid #cbd5e0;
+  letter-spacing: 0.3px;
+}
+
+/* Contact row 2 - Web links */
+h1 + p + p + p {
+  font-size: 9.5pt;
+  color: #2d3748;
+  text-align: center;
+  margin-bottom: 10pt;
+  padding-bottom: 6pt;
+  border-bottom: 1px solid #cbd5e0;
+  letter-spacing: 0.3px;
+}
+
+/* ===== SECTION HEADERS ===== */
+
+h2 {
+  font-size: 10pt;
+  font-weight: 700;
+  color: #1a365d;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-top: 12pt;
+  margin-bottom: 6pt;
+  padding-bottom: 3pt;
+  border-bottom: 2pt solid #1a365d;
+}
+
+/* ===== EXPERIENCE ENTRIES ===== */
+
+h3 {
+  font-size: 10.5pt;
+  font-weight: 700;
+  color: #1a202c;
+  margin-bottom: 0pt;
+  margin-top: 8pt;
+  page-break-after: avoid;
+}
+
+h3 + p {
+  font-size: 9.5pt;
+  color: #4a5568;
+  margin-bottom: 4pt;
+  page-break-after: avoid;
+}
+
+h3 + p strong {
+  font-weight: 600;
+  color: #2d3748;
+}
+
+/* ===== GENERAL CONTENT ===== */
+
+hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 8pt 0;
+}
+
+p {
+  margin-bottom: 4pt;
+  color: #2d3748;
+}
+
+/* Summary section - with left accent border */
+h2:first-of-type + p {
+  font-size: 10pt;
+  color: #4a5568;
+  line-height: 1.5;
+  background-color: #f8fafc;
+  padding: 8pt 10pt;
+  border-left: 3pt solid #1a365d;
+  margin-bottom: 8pt;
+}
+
+/* ===== BULLET LISTS ===== */
+
+ul {
+  margin-left: 14pt;
+  margin-bottom: 4pt;
+  list-style-type: disc;
+  page-break-inside: avoid;
+}
+
+li {
+  margin-bottom: 2pt;
+  color: #2d3748;
+  font-size: 9.5pt;
+}
+
+li::marker {
+  color: #1a365d;
+}
+
+/* ===== SKILLS - Simple inline with bold labels ===== */
+
+p strong {
+  color: #1a365d;
+  font-weight: 700;
+}
+
+/* ===== LINKS ===== */
+
+a {
+  color: #1a365d;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* ===== EMPHASIS ===== */
+
+em {
+  font-style: italic;
+  color: #718096;
+}
+
+/* ===== PRINT & PAGE BREAK CONTROL ===== */
+
+@media print {
+  body {
+    padding: 0;
+  }
+
+  h2:first-of-type + p {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
+
+h2 {
+  page-break-after: avoid;
+}
+
+h3 {
+  page-break-after: avoid;
+}
+
+h3, h3 + p, h3 + p + ul {
+  page-break-inside: avoid;
+}
+
+ul {
+  page-break-inside: avoid;
+}
+
+li {
+  page-break-inside: avoid;
+}
+
+h2, h3 {
+  orphans: 3;
+  widows: 3;
+}

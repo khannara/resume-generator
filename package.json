@@ -1,7 +1,7 @@
 {
   "name": "@khannara/resume-generator",
-  "version": "1.0.0",
-  "description": "Markdown-to-PDF resume generator with professional themes. Single source of truth for your career.",
+  "version": "2.0.0",
+  "description": "Professional PDF resume generator using React-PDF. Create polished, modern resumes from JSON data with SVG icons and clickable links.",
   "main": "dist/index.js",
   "type": "module",
   "types": "dist/index.d.ts",
@@ -9,9 +9,10 @@
     "resume-gen": "./dist/cli.js"
   },
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && npm run copy-templates",
+    "copy-templates": "node -e \"const fs=require('fs');const path=require('path');function copyDir(src,dst){fs.mkdirSync(dst,{recursive:true});fs.readdirSync(src).forEach(f=>{const s=path.join(src,f),d=path.join(dst,f);fs.statSync(s).isDirectory()?copyDir(s,d):fs.copyFileSync(s,d)})};copyDir('src/engines/latex/templates','dist/engines/latex/templates');\"",
     "dev": "tsc --watch",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint src --ext .ts,.tsx",
     "test": "jest",
     "prepublishOnly": "npm run build"
   },
@@ -19,21 +20,22 @@
     "resume",
     "cv",
     "pdf",
-    "markdown",
+    "react-pdf",
     "generator",
     "career",
-    "portfolio"
+    "portfolio",
+    "json"
   ],
   "author": "Khannara Phay <hello@khannara.dev>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/khannara/resume-generator.git"
+    "url": "git+https://github.com/khannara-dev/resume-generator.git"
   },
   "bugs": {
-    "url": "https://github.com/khannara/resume-generator/issues"
+    "url": "https://github.com/khannara-dev/resume-generator/issues"
   },
-  "homepage": "https://github.com/khannara/resume-generator#readme",
+  "homepage": "https://github.com/khannara-dev/resume-generator#readme",
   "engines": {
     "node": ">=18.0.0"
   },
@@ -46,7 +48,12 @@
     "typescript": "^5.3.0"
   },
   "dependencies": {
+    "@react-pdf/renderer": "^4.3.1",
+    "@types/handlebars": "^4.0.40",
+    "@types/react": "^19.2.7",
+    "chalk": "^5.3.0",
     "commander": "^12.0.0",
-    "chalk": "^5.3.0"
+    "handlebars": "^4.7.8",
+    "react": "^19.2.1"
   }
 }

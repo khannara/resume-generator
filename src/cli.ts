@@ -1,27 +1,30 @@
 #!/usr/bin/env node
 /**
  * @fileoverview CLI interface for resume-generator
- * @description Command-line tool for converting markdown resumes to PDF
+ * @description Command-line tool for generating PDF resumes using React-PDF or LaTeX
  * @author Khannara Phay
  * @license MIT
  */
 
 import { Command } from "commander";
+import chalk from "chalk";
+import * as fs from "fs";
+import * as path from "path";
 import {
-  convert,
-  checkDependencies,
-  getInstallInstructions,
-  listThemes,
-} from "./converter.js";
+  loadResumeData,
+  renderResume,
+  listTemplates,
+  listEngines,
+  type EngineName,
+  type TemplateName,
+} from "./renderer.js";
 
 const program = new Command();
 
 program
   .name("resume-gen")
-  .description(
-    "Markdown-to-PDF resume generator with professional themes"
-  )
-  .version("1.0.0");
+  .description("Generate professional PDF resumes from JSON data using React-PDF or LaTeX")
+  .version("2.0.0");
 
 // ============================================================================
 // Build Command
@@ -29,91 +32,118 @@ program
 
 program
   .command("build")
-  .description("Convert markdown resume to PDF")
-  .argument("<input>", "Input markdown file")
+  .description("Build PDF from JSON resume data")
+  .argument("<input>", "Input JSON file with resume data")
   .option("-o, --output <path>", "Output PDF path", "resume.pdf")
-  .option(
-    "-t, --theme <name>",
-    "Theme name or path to custom CSS",
-    "modern"
-  )
-  .option("-p, --page-size <size>", "Page size (letter, a4)", "letter")
-  .option("-m, --margin <inches>", "Page margins", "0.75in")
+  .option("-e, --engine <name>", "Engine: react-pdf (default), latex", "react-pdf")
+  .option("-t, --template <name>", "Template: executive (default)", "executive")
   .option("-v, --verbose", "Enable verbose output", false)
   .action(async (input: string, options) => {
-    console.log("📄 Resume Generator\n");
+    console.log(chalk.blue("\n📄 Resume Generator\n"));
 
-    const result = await convert({
-      input,
-      output: options.output,
-      theme: options.theme,
-      pageSize: options.pageSize,
-      margin: options.margin,
-      verbose: options.verbose,
-    });
+    const inputPath = path.resolve(input);
+    const outputPath = path.resolve(options.output);
 
-    if (result.success) {
-      console.log(`✅ Generated: ${result.outputPath}`);
-    } else {
-      console.error(`❌ Failed: ${result.error}`);
+    // Check input file exists
+    if (!fs.existsSync(inputPath)) {
+      console.error(chalk.red(`❌ Input file not found: ${inputPath}`));
+      process.exit(1);
+    }
+
+    // Check file extension
+    if (!inputPath.endsWith(".json")) {
+      console.error(chalk.red("❌ Input must be a JSON file (.json)"));
+      console.log(chalk.gray("   Use 'resume-gen init' to create a sample resume.json"));
+      process.exit(1);
+    }
+
+    try {
+      if (options.verbose) {
+        console.log(chalk.gray(`  Input: ${inputPath}`));
+        console.log(chalk.gray(`  Output: ${outputPath}`));
+        console.log(chalk.gray(`  Engine: ${options.engine}`));
+        console.log(chalk.gray(`  Template: ${options.template}`));
+      }
+
+      // Load resume data
+      const data = loadResumeData(inputPath);
+
+      if (options.verbose) {
+        console.log(chalk.gray(`  Name: ${data.name}`));
+        console.log(chalk.gray(`  Experience entries: ${data.experience.length}`));
+      }
+
+      // Ensure output directory exists
+      const outputDir = path.dirname(outputPath);
+      if (!fs.existsSync(outputDir)) {
+        fs.mkdirSync(outputDir, { recursive: true });
+      }
+
+      // Show engine-specific message
+      if (options.engine === 'latex') {
+        console.log(chalk.cyan("  Using LaTeX/Tectonic engine..."));
+      } else {
+        console.log(chalk.cyan("  Using React-PDF engine..."));
+      }
+
+      // Render PDF
+      await renderResume(data, outputPath, {
+        engine: options.engine as EngineName,
+        template: options.template as TemplateName,
+      });
+
+      console.log(chalk.green(`✅ Generated: ${outputPath}\n`));
+    } catch (error) {
+      console.error(chalk.red(`❌ Error: ${error instanceof Error ? error.message : error}`));
+      if (options.verbose && error instanceof Error) {
+        console.error(chalk.gray(error.stack));
+      }
       process.exit(1);
     }
   });
 
 // ============================================================================
-// Check Command
+// Templates Command
 // ============================================================================
 
 program
-  .command("check")
-  .description("Check if required dependencies are installed")
-  .action(() => {
-    console.log("🔍 Checking dependencies...\n");
+  .command("templates")
+  .description("List available templates")
+  .option("-e, --engine <name>", "Filter by engine: react-pdf, latex")
+  .action((options) => {
+    console.log(chalk.blue("\n📄 Available Templates\n"));
 
-    const deps = checkDependencies();
+    const templates = listTemplates(options.engine);
 
-    console.log(`Pandoc:      ${deps.pandoc ? "✅ Installed" : "❌ Missing"}`);
-    console.log(
-      `wkhtmltopdf: ${deps.wkhtmltopdf ? "✅ Installed" : "❌ Missing"}`
-    );
-
-    if (!deps.pandoc || !deps.wkhtmltopdf) {
-      console.log("\n📦 Installation instructions:\n");
-      console.log(getInstallInstructions());
-      process.exit(1);
-    }
-
-    console.log("\n✅ All dependencies installed!");
+    let currentEngine = "";
+    templates.forEach((t) => {
+      if (t.engine !== currentEngine) {
+        currentEngine = t.engine;
+        console.log(chalk.bold.cyan(`\n  ${currentEngine.toUpperCase()} Engine:`));
+      }
+      const status = t.name === "executive" ? chalk.green("✓") : chalk.gray("○");
+      console.log(`    ${status} ${chalk.bold(t.name)}`);
+      console.log(chalk.gray(`       ${t.description}`));
+    });
+    console.log();
   });
 
 // ============================================================================
-// Themes Command
+// Engines Command
 // ============================================================================
 
 program
-  .command("themes")
-  .description("List available built-in themes")
+  .command("engines")
+  .description("List available PDF generation engines")
   .action(() => {
-    console.log("🎨 Available themes:\n");
+    console.log(chalk.blue("\n📄 Available Engines\n"));
 
-    const themes = listThemes();
-
-    if (themes.length === 0) {
-      console.log("  No themes found.");
-      return;
-    }
-
-    themes.forEach((theme) => {
-      const descriptions: Record<string, string> = {
-        modern: "Clean, minimalist design with accent colors",
-        classic: "Traditional format, ATS-friendly",
-        minimal: "Ultra-simple, content-focused",
-      };
-      const desc = descriptions[theme] || "Custom theme";
-      console.log(`  • ${theme} - ${desc}`);
+    const engines = listEngines();
+    engines.forEach((e) => {
+      const status = e.name === "react-pdf" ? chalk.green("✓ default") : chalk.cyan("○");
+      console.log(`  ${status} ${chalk.bold(e.name)}`);
+      console.log(chalk.gray(`     ${e.description}\n`));
     });
-
-    console.log("\nUsage: resume-gen build resume.md --theme <name>");
   });
 
 // ============================================================================
@@ -122,77 +152,96 @@ program
 
 program
   .command("init")
-  .description("Create a sample resume.md file")
-  .option("-o, --output <path>", "Output path", "resume/resume.md")
-  .action(async (options) => {
-    const { writeFileSync, mkdirSync, existsSync } = await import("node:fs");
-    const { dirname } = await import("node:path");
+  .description("Create a sample resume.json file")
+  .option("-o, --output <path>", "Output path", "resume.json")
+  .action((options) => {
+    const outputPath = path.resolve(options.output);
 
-    const outputDir = dirname(options.output);
-    if (!existsSync(outputDir)) {
-      mkdirSync(outputDir, { recursive: true });
+    if (fs.existsSync(outputPath)) {
+      console.error(chalk.yellow(`\n⚠️  File already exists: ${outputPath}`));
+      console.log(chalk.gray("   Use a different path with -o flag\n"));
+      return;
     }
 
-    if (existsSync(options.output)) {
-      console.log(`⚠️  File already exists: ${options.output}`);
-      console.log("   Use a different path or delete the existing file.");
-      process.exit(1);
+    const sampleResume = {
+      name: "Your Name",
+      title: "Your Professional Title",
+      contact: {
+        location: "City, State",
+        email: "email@example.com",
+        website: "yourwebsite.com",
+        linkedin: "yourprofile",
+        github: "yourusername",
+      },
+      summary:
+        "A brief 2-3 sentence summary of your professional experience and what you bring to the table. Highlight key achievements and your value proposition.",
+      experience: [
+        {
+          title: "Job Title",
+          company: "Company Name",
+          startDate: "2022",
+          endDate: "Present",
+          highlights: [
+            "Key accomplishment with measurable impact",
+            "Another significant achievement demonstrating skills",
+            "Technical or leadership contribution",
+          ],
+        },
+        {
+          title: "Previous Role",
+          company: "Previous Company",
+          startDate: "2019",
+          endDate: "2022",
+          highlights: [
+            "Description of responsibilities and achievements",
+            "Quantified results where possible",
+          ],
+        },
+      ],
+      skills: [
+        {
+          name: "Languages",
+          skills: ["JavaScript", "TypeScript", "Python"],
+        },
+        {
+          name: "Frameworks",
+          skills: ["React", "Node.js", "Next.js"],
+        },
+        {
+          name: "Tools",
+          skills: ["Git", "Docker", "AWS"],
+        },
+      ],
+      education: [
+        {
+          degree: "Bachelor of Science",
+          field: "Computer Science",
+          institution: "University Name",
+          startDate: "2010",
+          endDate: "2014",
+        },
+      ],
+      projects: [
+        {
+          name: "Project Name",
+          description: "Brief description of the project and its impact",
+          highlights: ["Key feature or accomplishment", "Technologies used"],
+        },
+      ],
+    };
+
+    // Ensure output directory exists
+    const outputDir = path.dirname(outputPath);
+    if (!fs.existsSync(outputDir)) {
+      fs.mkdirSync(outputDir, { recursive: true });
     }
 
-    const template = `# Your Name
-
-**Your Title**
-
-City, State | email@example.com | yourwebsite.com | linkedin.com/in/you
-
----
-
-## Summary
-
-Brief 2-3 sentence summary of your experience and what you bring to the table.
-
----
-
-## Experience
-
-### Job Title
-**Company Name** | Year — Present
-
-- Key achievement or responsibility
-- Another accomplishment with metrics
-- Technical skills demonstrated
-
-### Previous Job Title
-**Previous Company** | Year — Year
-
-- Description of work and impact
-- Quantified results where possible
-
----
-
-## Technical Skills
-
-**Languages:** JavaScript, TypeScript, Python
-**Frameworks:** React, Node.js, Next.js
-**Tools:** Git, Docker, AWS
-
----
-
-## Education
-
-**Degree, Major**
-University Name | Year — Year
-
----
-
-*References available upon request*
-`;
-
-    writeFileSync(options.output, template);
-    console.log(`✅ Created: ${options.output}`);
-    console.log("\nNext steps:");
-    console.log(`  1. Edit ${options.output} with your information`);
-    console.log(`  2. Run: resume-gen build ${options.output} -o public/resume.pdf`);
+    fs.writeFileSync(outputPath, JSON.stringify(sampleResume, null, 2));
+    console.log(chalk.green(`\n✅ Created: ${outputPath}\n`));
+    console.log(chalk.gray("   Edit this file with your information, then run:"));
+    console.log(chalk.cyan(`   resume-gen build ${options.output} -o resume.pdf`));
+    console.log(chalk.gray("\n   Or use LaTeX for professional typographic quality:"));
+    console.log(chalk.cyan(`   resume-gen build ${options.output} -o resume.pdf --engine latex\n`));
   });
 
 // Parse and run

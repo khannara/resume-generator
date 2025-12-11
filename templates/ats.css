@@ -1,0 +1,144 @@
+/**
+ * ATS-Optimized Theme - Maximum compatibility with Applicant Tracking Systems
+ * @author Khannara Phay
+ * @license MIT
+ *
+ * Design principles:
+ * - System fonts only (no external imports that break ATS)
+ * - Single column layout (multi-column confuses parsers)
+ * - Simple formatting (no tables, graphics, or complex CSS)
+ * - Clear section headers with standard naming
+ * - High contrast for readability
+ */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 11pt;
+  line-height: 1.4;
+  color: #000000;
+  max-width: 8.5in;
+  margin: 0 auto;
+  padding: 0.5in 0.6in;
+}
+
+/* Header / Name - Large and clear */
+h1 {
+  font-size: 22pt;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 2pt;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* Subtitle - Title/Role */
+h1 + p strong {
+  font-size: 12pt;
+  font-weight: normal;
+  color: #333333;
+  display: block;
+  margin-bottom: 6pt;
+}
+
+/* Contact line - Clear and parseable */
+h1 + p + p {
+  font-size: 10pt;
+  color: #000000;
+  margin-bottom: 14pt;
+  border-bottom: 1px solid #000000;
+  padding-bottom: 10pt;
+}
+
+/* Section headers - Standard naming for ATS */
+h2 {
+  font-size: 12pt;
+  font-weight: bold;
+  color: #000000;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 14pt;
+  margin-bottom: 8pt;
+  border-bottom: 1px solid #666666;
+  padding-bottom: 3pt;
+}
+
+/* Job titles */
+h3 {
+  font-size: 11pt;
+  font-weight: bold;
+  color: #000000;
+  margin-bottom: 2pt;
+  margin-top: 10pt;
+}
+
+/* Company and date line */
+h3 + p {
+  margin-bottom: 4pt;
+}
+
+h3 + p strong {
+  font-weight: normal;
+  font-style: italic;
+}
+
+/* Horizontal rule - Simple */
+hr {
+  border: none;
+  border-top: 1px solid #cccccc;
+  margin: 10pt 0;
+}
+
+/* Paragraphs */
+p {
+  margin-bottom: 6pt;
+  color: #000000;
+}
+
+/* Lists - Standard bullets for ATS parsing */
+ul {
+  margin-left: 20pt;
+  margin-bottom: 8pt;
+  list-style-type: disc;
+}
+
+li {
+  margin-bottom: 3pt;
+  color: #000000;
+}
+
+/* Links - Keep visible for humans but simple */
+a {
+  color: #000000;
+  text-decoration: none;
+}
+
+/* Skills section - Ensure keywords are parseable */
+h2 + p strong:first-child {
+  font-weight: bold;
+}
+
+/* Emphasis */
+em {
+  font-style: italic;
+}
+
+/* Print optimizations */
+@media print {
+  body {
+    padding: 0;
+  }
+
+  h2, h3 {
+    page-break-after: avoid;
+  }
+
+  ul, p {
+    page-break-inside: avoid;
+  }
+}
